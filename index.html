@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuoteSnap 秒报价 — Instant quotes for local services</title>
+<meta name="description" content="Bilingual instant quote and booking links for local service businesses in New Zealand. No sign-up for customers.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">⚡</span> QuoteSnap <span class="brand-zh">秒报价</span></div>
+  <nav class="topnav" aria-label="Main">
+    <a href="#builder" data-i18n="navQuote">New quote</a>
+    <a href="#dashboard" data-i18n="navJobs">My jobs</a>
+    <a href="#how" data-i18n="navHow">How it works</a>
+  </nav>
+  <button id="langToggle" class="btn btn-ghost" type="button" aria-label="Switch language / 切换语言">中文</button>
+</header>
+
+<div id="customerBanner" class="customer-banner" hidden>
+  <div>
+    <strong data-i18n="custTitle">You received a quote</strong>
+    <span id="customerBannerText"></span>
+  </div>
+  <button id="acceptQuoteBtn" class="btn btn-primary" type="button" data-i18n="accept">Accept this quote</button>
+</div>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="heroTitle">Quote in 60 seconds. Booked in one tap.</h1>
+    <p data-i18n="heroSub">For lawn, cleaning and handyman businesses in New Zealand — send a clear bilingual quote link instead of 20 text messages. Your customer sees the price, picks a time, and accepts. No app, no sign-up.</p>
+    <div class="hero-stats">
+      <div><strong id="statQuotes">0</strong><span data-i18n="statQuotes">quotes sent</span></div>
+      <div><strong id="statAccepted">0</strong><span data-i18n="statAccepted">jobs accepted</span></div>
+      <div><strong id="statRevenue">$0</strong><span data-i18n="statRevenue">accepted value (NZD)</span></div>
+    </div>
+  </section>
+
+  <section id="builder" class="layout">
+    <form id="quoteForm" class="card" novalidate>
+      <h2 data-i18n="step1">1 · Your business &amp; service</h2>
+      <label><span data-i18n="bizName">Business name</span>
+        <input id="bizName" type="text" value="Happy Garden Services" maxlength="60" required>
+      </label>
+      <div class="service-grid" role="radiogroup" aria-label="Service">
+        <button type="button" class="service-card selected" data-service="lawn" role="radio" aria-checked="true">
+          <span class="svc-icon">🌿</span><strong data-i18n="svcLawn">Lawn &amp; Garden</strong><small data-i18n="svcLawnSub">from $45 / visit</small>
+        </button>
+        <button type="button" class="service-card" data-service="cleaning" role="radio" aria-checked="false">
+          <span class="svc-icon">🧹</span><strong data-i18n="svcClean">House Cleaning</strong><small data-i18n="svcCleanSub">from $90 / visit</small>
+        </button>
+        <button type="button" class="service-card" data-service="handyman" role="radio" aria-checked="false">
+          <span class="svc-icon">🔧</span><strong data-i18n="svcHandy">Handyman</strong><small data-i18n="svcHandySub">from $85 / hour</small>
+        </button>
+      </div>
+
+      <h2 data-i18n="step2">2 · Job details</h2>
+      <label><span id="qtyLabel">Lawn size (m²)</span>
+        <span class="range-row">
+          <input id="qty" type="range" min="50" max="1500" step="50" value="400">
+          <output id="qtyOut" for="qty">400 m²</output>
+        </span>
+      </label>
+      <fieldset class="extras">
+        <legend data-i18n="extras">Extras</legend>
+        <div id="extrasList"></div>
+      </fieldset>
+      <div class="two-col">
+        <label><span data-i18n="distance">Travel distance (km)</span>
+          <input id="distance" type="number" min="0" max="200" step="1" value="8">
+        </label>
+        <label><span data-i18n="urgency">When?</span>
+          <select id="urgency">
+            <option value="1" data-i18n="urgNormal">Flexible (standard price)</option>
+            <option value="1.2" data-i18n="urgSoon">Within 48 hours (+20%)</option>
+            <option value="1.5" data-i18n="urgToday">Today / urgent (+50%)</option>
+          </select>
+        </label>
+      </div>
+      <label class="check-row">
+        <input id="gstInclusive" type="checkbox" checked>
+        <span data-i18n="gst">Price includes GST (15%)</span>
+      </label>
+
+      <h2 data-i18n="step3">3 · Customer &amp; time</h2>
+      <div class="two-col">
+        <label><span data-i18n="custName">Customer name</span>
+          <input id="custName" type="text" placeholder="e.g. Sarah" maxlength="60" required>
+        </label>
+        <label><span data-i18n="suburb">Suburb</span>
+          <input id="suburb" type="text" placeholder="e.g. Mt Eden, Auckland" maxlength="60">
+        </label>
+      </div>
+      <label><span data-i18n="pickTime">Pick a time slot</span></label>
+      <div id="slotGrid" class="slot-grid" role="radiogroup" aria-label="Time slots"></div>
+      <label><span data-i18n="notes">Notes (optional)</span>
+        <textarea id="notes" rows="2" maxlength="300" placeholder="Gate code, pets, parking…"></textarea>
+      </label>
+      <p id="formError" class="error" role="alert" hidden></p>
+      <button class="btn btn-primary btn-big" type="submit" data-i18n="generate">Generate quote link ⚡</button>
+    </form>
+
+    <aside class="card quote-card" aria-live="polite">
+      <h2 data-i18n="yourQuote">Your quote</h2>
+      <p class="quote-id"><span data-i18n="quoteNo">Quote</span> <strong id="quoteId">—</strong> · <span id="quoteBiz">Happy Garden Services</span></p>
+      <table class="breakdown"><tbody id="breakdownBody"></tbody></table>
+      <div class="total-row"><span data-i18n="total">Total</span><strong id="totalOut">$0.00</strong></div>
+      <p class="muted" id="totalNote"></p>
+      <div id="shareBox" hidden>
+        <label><span data-i18n="shareLink">Shareable quote link</span>
+          <input id="shareLink" type="text" readonly>
+        </label>
+        <div class="btn-row">
+          <button id="copyLinkBtn" class="btn btn-primary" type="button" data-i18n="copyLink">Copy link</button>
+          <button id="copyMsgBtn" class="btn" type="button" data-i18n="copyMsg">Copy message</button>
+          <button id="printBtn" class="btn" type="button" data-i18n="print">Print / PDF</button>
+        </div>
+        <p class="muted" data-i18n="shareHint">Paste the message into WhatsApp, WeChat or SMS. The link carries the whole quote — your customer needs no account.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section id="dashboard" class="card">
+    <div class="dash-head">
+      <h2 data-i18n="dashTitle">My jobs</h2>
+      <div class="btn-row">
+        <button id="seedBtn" class="btn btn-ghost" type="button" data-i18n="seed">Load sample jobs</button>
+        <button id="clearBtn" class="btn btn-ghost" type="button" data-i18n="clear">Clear all</button>
+      </div>
+    </div>
+    <p class="muted" data-i18n="dashSub">Saved on this device for the demo. In production this syncs via AWS Amplify (auth + database) so quotes follow you across phone and computer.</p>
+    <div id="jobList" class="job-list"></div>
+    <p id="jobEmpty" class="muted" data-i18n="jobEmpty">No jobs yet — generate your first quote above.</p>
+  </section>
+
+  <section id="how" class="how">
+    <h2 data-i18n="howTitle">How it works</h2>
+    <ol class="how-grid">
+      <li><strong data-i18n="how1t">Price it</strong><p data-i18n="how1">Pick a service, drag the size, tick extras. The price breakdown updates live — including GST.</p></li>
+      <li><strong data-i18n="how2t">Send one link</strong><p data-i18n="how2">Copy a ready-made message in English or 中文 and paste it into WhatsApp, WeChat or SMS.</p></li>
+      <li><strong data-i18n="how3t">Customer accepts</strong><p data-i18n="how3">They open the link, see the same breakdown, and accept in one tap. No sign-up, no app download.</p></li>
+    </ol>
+    <p class="pricing-note" data-i18n="pricingNote">Free for your first 10 quotes a month · Pro NZ$19/month for unlimited quotes, reminders and payment links. (Planned pricing — demo is free.)</p>
+  </section>
+</main>
+
+<footer>
+  <p>QuoteSnap 秒报价 · Built for the AWS Amplify Your Ideas competition · #commercial-potential</p>
+  <p class="muted" data-i18n="footerNote">Demo prices are examples — always confirm the final price on site.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

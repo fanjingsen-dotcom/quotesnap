@@ -1,0 +1,18 @@
+# Classic Amplify Hosting build spec (fallback if deploying via the console
+# Git flow). QuoteSnap is a zero-build static site: publish the repo root.
+# The new Amplify (Gen 3) CLI flow generates its own amplify.jsonc instead —
+# see README "Deploy to AWS Amplify".
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - echo "Static site - no build step"
+  artifacts:
+    baseDirectory: .
+    files:
+      - index.html
+      - styles.css
+      - app.js
+  cache:
+    paths: []
