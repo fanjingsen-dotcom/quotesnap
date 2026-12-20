@@ -57,7 +57,7 @@ Try the full loop: fill in a customer name, pick a slot, click **Generate quote 
 ### Remaining steps only Jingsen (account owner) can do
 
 1. ~~Create an AWS account and verify a payment card~~ — done by Jingsen personally on 2026-12-21 (free plan, US$1 budget alert set).
-2. **Sign in to GitHub** and create the public repository, then push this folder. This can be done now, in parallel with the quota wait — the submission needs the public repo link regardless of deployment route.
+2. ~~Sign in to GitHub and create the public repository~~ — done 2026-12-21: https://github.com/fanjingsen-dotcom/quotesnap (public).
 3. **Authorize Amplify ↔ GitHub** (OAuth consent) if using the console Git flow, or run `aws login` if using the CLI flow.
 4. **Approve production deployment** when the Amplify skill asks for confirmation (the skill has human-in-the-loop gates for production deploys).
 5. **Publish the Builder Center article + demo video** under his own builder.aws.com profile.
@@ -160,7 +160,7 @@ Tag: `#commercial-potential`. Must cover the competition's required points:
 
 - [x] AWS account created by Jingsen (card on file) + US$1 billing alert set (2026-12-21)
 - [ ] Amplify skill installed via Agent Toolkit; proof saved to `docs/agent-toolkit-proof/` (capture during the real deploy session)
-- [ ] Public GitHub repo pushed (this folder) — can be done while waiting for quota
+- [x] Public GitHub repo pushed: https://github.com/fanjingsen-dotcom/quotesnap (2026-12-21)
 - [ ] App deployed on Amplify free tier; public URL verified in a private window (blocked on Amplify app quota = 0; support case submitted 2026-12-21)
 - [ ] Demo video < 3 minutes recorded and uploaded publicly (YouTube/Vimeo/Facebook/Youku), verbal competition mention + description starting `#AWSAmplifyCompetition`
 - [ ] Article 500+ words published on AWS Builder Center with `#commercial-potential`
